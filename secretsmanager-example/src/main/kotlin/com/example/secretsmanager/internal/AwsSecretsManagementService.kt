@@ -14,22 +14,22 @@ class AwsSecretsManagementService(private val template: SecretsManagerTemplate,)
 
     override suspend fun write(secretName: String, secretValue: String, secretDescription: String?): String? {
         log.debug("writing secrets: $secretName, $secretValue, $secretDescription")
-        val response = try {
-            template.secret(secretName).create(secretValue) {
-                forceOverwriteReplicaSecret = true
-                secretDescription?.let { this.description = it }
-            }
+        return try {
+            template.secret(secretName).create(secretValue)
+                .forceOverwriteReplicaSecret(true)
+                .description(secretDescription ?: "")
+                .send()
+                .arn
         } catch (e: Exception) {
             log.error("error occurred when writing secrets: ${e.message}")
             throw SecretsManagementServiceException(e.message ?: "Failed to write secrets:")
         }
-        return response.arn
     }
 
     override suspend fun read(secretName: String): String? {
         log.debug("read secrets by name: $secretName")
         return try {
-            template.secret(secretName).get().secretString
+            template.secret(secretName).get().string()
         } catch (e: Exception) {
             log.error("error occurred when reading secrets: ${e.message}")
             throw SecretsManagementServiceException(e.message ?: "Failed to read secrets")

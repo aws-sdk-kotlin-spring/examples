@@ -1,6 +1,5 @@
 package com.example.s3.internal
 
-import aws.smithy.kotlin.runtime.content.ByteStream
 import com.example.s3.StorageService
 import com.example.s3.StorageServiceException
 import com.example.s3.toByteArray
@@ -26,15 +25,17 @@ class S3StorageService(
             val mediaType = MediaTypeFactory.getMediaType(resourceKey)
                 .orElseGet { MediaType.APPLICATION_OCTET_STREAM }
                 .toString()
-            template.bucket(bucketName).`object`(resourceKey)
-                .put(ByteStream.fromBytes(data.toByteArray())) { contentType = mediaType }
+            template.bucket(bucketName).objectAt(resourceKey)
+                .put(data.toByteArray())
+                .contentType(mediaType)
+                .send()
         } catch (e: Exception) {
             throw StorageServiceException(e.message ?: "Failed to upload object $resourceKey")
         }
     }
 
     override suspend fun retrieve(resourceKey: String): Flux<DataBuffer>? = try {
-        template.bucket(bucketName).`object`(resourceKey).get().bytes()?.toFluxDataBuffer() ?: Flux.empty()
+        template.bucket(bucketName).objectAt(resourceKey).get().bytes()?.toFluxDataBuffer() ?: Flux.empty()
     } catch (e: Exception) {
         // Keep the SDK message (for example "The specified key does not exist") intact.
         throw StorageServiceException(e.message ?: "Failed to download object $resourceKey")
@@ -42,7 +43,7 @@ class S3StorageService(
 
     override suspend fun delete(resourceKey: String) {
         try {
-            template.bucket(bucketName).`object`(resourceKey).delete()
+            template.bucket(bucketName).objectAt(resourceKey).delete()
         } catch (e: Exception) {
             throw StorageServiceException(e.message ?: "Failed to delete object $resourceKey")
         }
