@@ -51,7 +51,7 @@ class SqsMessagingService(private val template: SqsTemplate) : MessagingService 
     override suspend fun send(queueNameVal: String, message: Any) {
         val sendResult =
             try {
-                template.queue(queueNameVal).send(message) { delay(1.seconds) }
+                template.queue(queueNameVal).send(message, 1.seconds)
             } catch (e: Exception) {
                 throw MessagingServiceException(e.message ?: "Failed to send message")
             }

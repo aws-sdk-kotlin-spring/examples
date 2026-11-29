@@ -26,9 +26,7 @@ class S3StorageService(
                 .orElseGet { MediaType.APPLICATION_OCTET_STREAM }
                 .toString()
             template.bucket(bucketName).objectAt(resourceKey)
-                .put(data.toByteArray()) {
-                    contentType(mediaType)
-                }
+                .put(data.toByteArray(), mediaType)
         } catch (e: Exception) {
             throw StorageServiceException(e.message ?: "Failed to upload object $resourceKey")
         }
