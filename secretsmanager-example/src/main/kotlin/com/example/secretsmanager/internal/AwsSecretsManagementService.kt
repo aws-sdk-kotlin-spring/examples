@@ -15,11 +15,10 @@ class AwsSecretsManagementService(private val template: SecretsManagerTemplate,)
     override suspend fun write(secretName: String, secretValue: String, secretDescription: String?): String? {
         log.debug("writing secrets: $secretName, $secretValue, $secretDescription")
         return try {
-            template.secret(secretName).create(secretValue)
-                .forceOverwriteReplicaSecret(true)
-                .description(secretDescription ?: "")
-                .send()
-                .arn
+            template.secret(secretName).create(secretValue) {
+                forceOverwriteReplicaSecret(true)
+                description(secretDescription ?: "")
+            }.arn
         } catch (e: Exception) {
             log.error("error occurred when writing secrets: ${e.message}")
             throw SecretsManagementServiceException(e.message ?: "Failed to write secrets:")

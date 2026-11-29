@@ -30,7 +30,7 @@ class SqsMessagingService(private val template: SqsTemplate) : MessagingService 
             log.debug("queue $queueNameVal does not exist, create one")
             val createQueueResult =
                 try {
-                    template.createQueue(queueNameVal).send()
+                    template.createQueue(queueNameVal)
                 } catch (e: Exception) {
                     throw MessagingServiceException(e.message ?: "Failed to create queue: $queueNameVal")
                 }
@@ -51,7 +51,7 @@ class SqsMessagingService(private val template: SqsTemplate) : MessagingService 
     override suspend fun send(queueNameVal: String, message: Any) {
         val sendResult =
             try {
-                template.queue(queueNameVal).message(message).delay(1.seconds).send()
+                template.queue(queueNameVal).send(message) { delay(1.seconds) }
             } catch (e: Exception) {
                 throw MessagingServiceException(e.message ?: "Failed to send message")
             }
