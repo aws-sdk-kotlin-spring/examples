@@ -13,7 +13,7 @@ springmockk = "5.0.1"
 awaitility = "4.3.0"
 okhttp = "5.5.1"
 awsSdkKotlin = "1.9.45"
-awskotlinSpring = "0.2.0-SNAPSHOT"
+awskotlinSpring = "0.1.0-SNAPSHOT"
 junit = "6.1.3"
 
 [libraries]
