@@ -25,7 +25,7 @@ class S3StorageService(
             val mediaType = MediaTypeFactory.getMediaType(resourceKey)
                 .orElseGet { MediaType.APPLICATION_OCTET_STREAM }
                 .toString()
-            template.bucket(bucketName).objectAt(resourceKey)
+            template.bucket(bucketName).key(resourceKey)
                 .put(data.toByteArray(), mediaType)
         } catch (e: Exception) {
             throw StorageServiceException(e.message ?: "Failed to upload object $resourceKey")
@@ -33,7 +33,7 @@ class S3StorageService(
     }
 
     override suspend fun retrieve(resourceKey: String): Flux<DataBuffer>? = try {
-        template.bucket(bucketName).objectAt(resourceKey).get().bytes()?.toFluxDataBuffer() ?: Flux.empty()
+        template.bucket(bucketName).key(resourceKey).bytes()?.toFluxDataBuffer() ?: Flux.empty()
     } catch (e: Exception) {
         // Keep the SDK message (for example "The specified key does not exist") intact.
         throw StorageServiceException(e.message ?: "Failed to download object $resourceKey")
@@ -41,7 +41,7 @@ class S3StorageService(
 
     override suspend fun delete(resourceKey: String) {
         try {
-            template.bucket(bucketName).objectAt(resourceKey).delete()
+            template.bucket(bucketName).key(resourceKey).delete()
         } catch (e: Exception) {
             throw StorageServiceException(e.message ?: "Failed to delete object $resourceKey")
         }
