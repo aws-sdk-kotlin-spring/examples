@@ -41,7 +41,7 @@ awsSdkKotlinHttp = { module = "aws.sdk.kotlin:aws-http", version.ref = "awsSdkKo
 awsSdkKotlinConfig = { module = "aws.sdk.kotlin:aws-config", version.ref = "awsSdkKotlin" }
 awsSdkKotlinS3 = { module = "aws.sdk.kotlin:s3", version.ref = "awsSdkKotlin" }
 awsSdkKotlinSecretManager = { module = "aws.sdk.kotlin:secretsmanager", version.ref = "awsSdkKotlin" }
-awsSqs = { module = "aws.sdk.kotlin:sqs", version.ref = "awsSdkKotlin" }
+awsSdkKotlinSqs = { module = "aws.sdk.kotlin:sqs", version.ref = "awsSdkKotlin" }
 awsSdkKotlinSns = { module = "aws.sdk.kotlin:sns", version.ref = "awsSdkKotlin" }
 
 # awskotlin Spring Boot starters
@@ -83,7 +83,7 @@ kotlinSupport = [
     "kotlinCoroutinesReactor",
 ]
 
-awsSdkKotlin = ["awsSdkKotlinHttp", "awsSdkKotlinS3", "awsSdkKotlinSecretManager", "awsSqs"]
+awsSdkKotlin = ["awsSdkKotlinHttp", "awsSdkKotlinS3", "awsSdkKotlinSecretManager", "awsSdkKotlinSqs"]
 
 okhttp = ["okhttp", "okhttpCoroutines", "okhttpLoggingInterceptor"]
 
