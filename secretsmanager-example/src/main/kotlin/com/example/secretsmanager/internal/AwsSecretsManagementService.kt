@@ -27,7 +27,7 @@ class AwsSecretsManagementService(private val template: SecretsManagerTemplate,)
     override suspend fun read(secretName: String): String? {
         log.debug("read secrets by name: $secretName")
         return try {
-            template.secret(secretName).get().string()
+            template.secret(secretName).string()
         } catch (e: Exception) {
             log.error("error occurred when reading secrets: ${e.message}")
             throw SecretsManagementServiceException(e.message ?: "Failed to read secrets")
