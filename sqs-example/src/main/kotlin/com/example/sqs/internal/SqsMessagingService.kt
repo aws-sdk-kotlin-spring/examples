@@ -3,7 +3,7 @@ package com.example.sqs.internal
 import com.example.sqs.MessagingService
 import com.example.sqs.MessagingServiceException
 import io.github.awskotlin.sqs.ConversionErrorPolicy
-import io.github.awskotlin.sqs.QueueNotFoundException
+import io.github.awskotlin.sqs.SqsClientException
 import io.github.awskotlin.sqs.SqsTemplate
 import jakarta.annotation.PostConstruct
 import kotlinx.coroutines.runBlocking
@@ -43,8 +43,8 @@ class SqsMessagingService(private val template: SqsTemplate) : MessagingService 
         log.debug("get queue by name: $queueNameVal")
         return try {
             template.queue(queueNameVal).url()
-        } catch (_: QueueNotFoundException) {
-            null
+        } catch (e: SqsClientException) {
+            if (e.code == SqsClientException.Code.NOT_FOUND) null else throw e
         }
     }
 
