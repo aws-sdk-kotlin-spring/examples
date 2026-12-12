@@ -4,8 +4,8 @@ import com.example.secretsmanager.AwsSecretsManagementServiceTest.AwsSecretsMana
 import com.example.secretsmanager.internal.AwsSecretsManagementService
 import io.github.awskotlin.core.autoconfigure.AwsKotlinAutoConfiguration
 import io.github.awskotlin.secretsmanager.autoconfigure.SecretsManagerAutoConfiguration
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
 import org.slf4j.LoggerFactory
@@ -58,7 +58,7 @@ class AwsSecretsManagementServiceTest {
     suspend fun `read and write secrets`() {
         val arn = client.write("/mysecrests/test", "test", "")
         log.debug("writing secrets, return arn: $arn")
-        arn shouldNotBe null
+        arn.shouldNotBeNull()
 
         val secretVal = client.read("/mysecrests/test")
         secretVal shouldBe "test"
