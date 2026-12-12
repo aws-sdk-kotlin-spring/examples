@@ -1,6 +1,6 @@
 package com.example.sns.internal
 
-import io.github.awskotlin.sns.SnsSqsFanOut
+import io.github.awskotlin.sns.FanOut
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
@@ -15,5 +15,5 @@ class FanOutConfig {
     }
 
     @Bean
-    fun notificationsFanOut(): SnsSqsFanOut = SnsSqsFanOut(topic = "notifications", queue = QUEUE_NAME)
+    fun notificationsFanOut(): FanOut = FanOut(topic = "notifications", queue = QUEUE_NAME)
 }

@@ -8,12 +8,12 @@ import aws.sdk.kotlin.services.sqs.receiveMessage
 import aws.sdk.kotlin.services.sqs.setQueueAttributes
 import com.example.sns.internal.AwsNotificationService
 import io.github.awskotlin.core.autoconfigure.AwsKotlinAutoConfiguration
-import io.github.awskotlin.sns.SnsNotification
-import io.github.awskotlin.sns.SnsNotificationSqsMessageConverter
-import io.github.awskotlin.sns.SnsNotificationType
+import io.github.awskotlin.sns.Notification
+import io.github.awskotlin.sns.NotificationMessageConverter
+import io.github.awskotlin.sns.NotificationType
 import io.github.awskotlin.sns.autoconfigure.SnsAutoConfiguration
-import io.github.awskotlin.sns.autoconfigure.SnsNotificationSqsMessageConverterAutoConfiguration
-import io.github.awskotlin.sqs.SqsMessageConverter
+import io.github.awskotlin.sns.autoconfigure.NotificationMessageConverterAutoConfiguration
+import io.github.awskotlin.sqs.MessageConverter
 import io.github.awskotlin.sqs.autoconfigure.SqsAutoConfiguration
 import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -40,7 +40,7 @@ import kotlin.time.Duration.Companion.seconds
 class NotificationServiceTest @Autowired constructor(
     val notificationService: NotificationService,
     val sqsClient: SqsClient,
-    val messageConverter: SqsMessageConverter,
+    val messageConverter: MessageConverter,
 ) {
     companion object {
         @JvmField
@@ -66,7 +66,7 @@ class NotificationServiceTest @Autowired constructor(
         AwsKotlinAutoConfiguration::class,
         SnsAutoConfiguration::class,
         SqsAutoConfiguration::class,
-        SnsNotificationSqsMessageConverterAutoConfiguration::class,
+        NotificationMessageConverterAutoConfiguration::class,
     )
     internal class TestConfig
 
@@ -79,7 +79,7 @@ class NotificationServiceTest @Autowired constructor(
         notificationService.publish(fanOut.topicArn, "Hello, SNS!", subject = "greeting")
 
         val notification = parseNotification(receiveBody(fanOut.queueUrl))
-        notification.type shouldBe SnsNotificationType.Notification
+        notification.type shouldBe NotificationType.Notification
         notification.message shouldBe "Hello, SNS!"
         notification.topicArn shouldBe fanOut.topicArn
         notification.subject shouldBe "greeting"
@@ -129,10 +129,10 @@ class NotificationServiceTest @Autowired constructor(
         }
         """.trimIndent()
 
-    private fun parseNotification(body: String): SnsNotification {
-        val parser = messageConverter as? SnsNotificationSqsMessageConverter
-            ?: SnsNotificationSqsMessageConverter(messageConverter)
-        return parser.fromBody(body, SnsNotification::class.java)
+    private fun parseNotification(body: String): Notification {
+        val parser = messageConverter as? NotificationMessageConverter
+            ?: NotificationMessageConverter(messageConverter)
+        return parser.fromBody(body, Notification::class.java)
     }
 
     /** Fan-out delivery is asynchronous, so long-poll until a message arrives. */
