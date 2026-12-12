@@ -9,6 +9,7 @@ import aws.sdk.kotlin.services.sqs.setQueueAttributes
 import com.example.sns.internal.AwsNotificationService
 import io.github.awskotlin.core.autoconfigure.AwsKotlinAutoConfiguration
 import io.github.awskotlin.sns.SnsNotification
+import io.github.awskotlin.sns.SnsNotificationSqsMessageConverter
 import io.github.awskotlin.sns.SnsNotificationType
 import io.github.awskotlin.sns.autoconfigure.SnsAutoConfiguration
 import io.github.awskotlin.sns.autoconfigure.SnsNotificationSqsMessageConverterAutoConfiguration
@@ -128,8 +129,11 @@ class NotificationServiceTest @Autowired constructor(
         }
         """.trimIndent()
 
-    private fun parseNotification(body: String): SnsNotification =
-        messageConverter.fromBody(body, SnsNotification::class.java)
+    private fun parseNotification(body: String): SnsNotification {
+        val parser = messageConverter as? SnsNotificationSqsMessageConverter
+            ?: SnsNotificationSqsMessageConverter(messageConverter)
+        return parser.fromBody(body, SnsNotification::class.java)
+    }
 
     /** Fan-out delivery is asynchronous, so long-poll until a message arrives. */
     private suspend fun receiveBody(queueUrl: String): String {

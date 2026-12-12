@@ -11,7 +11,7 @@ Each service lives in its own self-contained module with a dedicated application
 |--------|---------|---------|--------------|
 | `s3-example` | S3 | `awskotlin-s3-spring-boot-starter` | `S3Template` bucket/object operations behind a `StorageService` |
 | `sqs-example` | SQS | `awskotlin-sqs-spring-boot-starter` | `SqsTemplate` send/receive and an `@SqsListener` annotation-driven receiver |
-| `sns-example` | SNS | `awskotlin-sns-spring-boot-starter` (+ SQS) | Topic publish and SNS → SQS fan-out: queue subscription, envelope parsing as `SnsNotification` in an `@SqsListener` |
+| `sns-example` | SNS | `awskotlin-sns-spring-boot-starter` (+ SQS) | Topic publish and SNS → SQS fan-out: queue subscription, envelope parsing with `SnsNotificationSqsMessageConverter` in an `@SqsListener` |
 | `secretsmanager-example` | Secrets Manager | `awskotlin-secrets-manager-spring-boot-starter` | Secret retrieval and creation behind a `SecretsManagementService` |
 
 Module directories carry the `-example` suffix; the Gradle project names drop it, so task paths are `:s3`, `:sqs`, `:sns` and `:secretsmanager`.
