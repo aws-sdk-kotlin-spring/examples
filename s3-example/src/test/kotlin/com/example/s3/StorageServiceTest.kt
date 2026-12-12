@@ -5,8 +5,8 @@ import com.example.s3.internal.S3StorageService
 import io.github.awskotlin.core.autoconfigure.AwsKotlinAutoConfiguration
 import io.github.awskotlin.s3.autoconfigure.S3AutoConfiguration
 import io.kotest.assertions.nondeterministic.eventually
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldStartWith
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -66,9 +66,8 @@ class StorageServiceTest @Autowired constructor(val storageService: StorageServi
         }
 
         eventually(30.seconds) {
-            val result = storageService.retrieve(id)
-            result shouldNotBe null
-            String(result!!.toByteArray()) shouldBe "Hello World"
+            val result = storageService.retrieve(id).shouldNotBeNull()
+            String(result.toByteArray()) shouldBe "Hello World"
         }
 
         storageService.delete(id)
@@ -76,9 +75,8 @@ class StorageServiceTest @Autowired constructor(val storageService: StorageServi
         // The delete is not necessarily visible right away, so keep asking until the
         // object is really gone.
         eventually(30.seconds) {
-            val failure = runCatching { storageService.retrieve(id) }.exceptionOrNull()
-            failure shouldNotBe null
-            failure!!.message shouldStartWith "The specified key does not exist"
+            val failure = runCatching { storageService.retrieve(id) }.exceptionOrNull().shouldNotBeNull()
+            failure.message shouldStartWith "Object not found"
         }
     }
 
@@ -94,12 +92,11 @@ class StorageServiceTest @Autowired constructor(val storageService: StorageServi
         }
 
         eventually(30.seconds) {
-            val result = storageService.retrieve(id)
-            result shouldNotBe null
+            val result = storageService.retrieve(id).shouldNotBeNull()
             val outputFile = withContext(Dispatchers.IO) {
                 Files.createTempFile("test", ".png")
             }.toFile()
-            FileCopyUtils.copy(result!!.toByteArray(), outputFile)
+            FileCopyUtils.copy(result.toByteArray(), outputFile)
 
             outputFile.exists() shouldBe true
         }

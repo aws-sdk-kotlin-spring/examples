@@ -8,13 +8,16 @@ import aws.sdk.kotlin.services.sqs.receiveMessage
 import aws.sdk.kotlin.services.sqs.setQueueAttributes
 import com.example.sns.internal.AwsNotificationService
 import io.github.awskotlin.core.autoconfigure.AwsKotlinAutoConfiguration
-import io.github.awskotlin.sns.SnsNotificationParser
+import io.github.awskotlin.sns.SnsNotification
+import io.github.awskotlin.sns.SnsNotificationSqsMessageConverter
 import io.github.awskotlin.sns.SnsNotificationType
 import io.github.awskotlin.sns.autoconfigure.SnsAutoConfiguration
+import io.github.awskotlin.sns.autoconfigure.SnsNotificationSqsMessageConverterAutoConfiguration
+import io.github.awskotlin.sqs.SqsMessageConverter
 import io.github.awskotlin.sqs.autoconfigure.SqsAutoConfiguration
 import io.kotest.assertions.nondeterministic.eventually
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
 import org.springframework.beans.factory.annotation.Autowired
@@ -37,6 +40,7 @@ import kotlin.time.Duration.Companion.seconds
 class NotificationServiceTest @Autowired constructor(
     val notificationService: NotificationService,
     val sqsClient: SqsClient,
+    val messageConverter: SqsMessageConverter,
 ) {
     companion object {
         @JvmField
@@ -62,6 +66,7 @@ class NotificationServiceTest @Autowired constructor(
         AwsKotlinAutoConfiguration::class,
         SnsAutoConfiguration::class,
         SqsAutoConfiguration::class,
+        SnsNotificationSqsMessageConverterAutoConfiguration::class,
     )
     internal class TestConfig
 
@@ -73,7 +78,7 @@ class NotificationServiceTest @Autowired constructor(
 
         notificationService.publish(fanOut.topicArn, "Hello, SNS!", subject = "greeting")
 
-        val notification = SnsNotificationParser.parse(receiveBody(fanOut.queueUrl))
+        val notification = parseNotification(receiveBody(fanOut.queueUrl))
         notification.type shouldBe SnsNotificationType.Notification
         notification.message shouldBe "Hello, SNS!"
         notification.topicArn shouldBe fanOut.topicArn
@@ -93,11 +98,14 @@ class NotificationServiceTest @Autowired constructor(
     private suspend fun newFanOut(): FanOut {
         val suffix = UUID.randomUUID().toString().substring(0, 8)
         val topicArn = notificationService.createTopic("example-fanout-$suffix")
-        val queueUrl = sqsClient.createQueue { queueName = "example-fanout-$suffix" }.queueUrl!!
-        val queueArn = sqsClient.getQueueAttributes {
+        val createResponse = sqsClient.createQueue { queueName = "example-fanout-$suffix" }
+        val queueUrl = requireNotNull(createResponse.queueUrl) { "queueUrl should not be null" }
+        val attributesResponse = sqsClient.getQueueAttributes {
             this.queueUrl = queueUrl
             attributeNames = listOf(QueueAttributeName.QueueArn)
-        }.attributes!![QueueAttributeName.QueueArn]!!
+        }
+        val queueAttributes = requireNotNull(attributesResponse.attributes) { "queue attributes should not be null" }
+        val queueArn = requireNotNull(queueAttributes[QueueAttributeName.QueueArn]) { "QueueArn should not be null" }
 
         // Real AWS (and policy-enforcing emulators) require the queue to allow the topic to send to it.
         sqsClient.setQueueAttributes {
@@ -121,6 +129,12 @@ class NotificationServiceTest @Autowired constructor(
         }
         """.trimIndent()
 
+    private fun parseNotification(body: String): SnsNotification {
+        val parser = messageConverter as? SnsNotificationSqsMessageConverter
+            ?: SnsNotificationSqsMessageConverter(messageConverter)
+        return parser.fromBody(body, SnsNotification::class.java)
+    }
+
     /** Fan-out delivery is asynchronous, so long-poll until a message arrives. */
     private suspend fun receiveBody(queueUrl: String): String {
         var body: String? = null
@@ -131,9 +145,9 @@ class NotificationServiceTest @Autowired constructor(
                 maxNumberOfMessages = 1
             }.messages?.firstOrNull()
             body = message?.body
-            body shouldNotBe null
+            body.shouldNotBeNull()
         }
-        return body!!
+        return requireNotNull(body) { "body should not be null after eventually block" }
     }
 
     private data class FanOut(val topicArn: String, val queueUrl: String, val queueArn: String)
