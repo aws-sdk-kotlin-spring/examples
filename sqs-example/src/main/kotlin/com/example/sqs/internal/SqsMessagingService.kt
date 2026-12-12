@@ -30,7 +30,7 @@ class SqsMessagingService(private val template: SqsTemplate) : MessagingService 
             log.debug("queue $queueNameVal does not exist, create one")
             val createQueueResult =
                 try {
-                    template.queue(queueNameVal).create()
+                    template.createQueue(queueNameVal)
                 } catch (e: Exception) {
                     throw MessagingServiceException(e.message ?: "Failed to create queue: $queueNameVal")
                 }

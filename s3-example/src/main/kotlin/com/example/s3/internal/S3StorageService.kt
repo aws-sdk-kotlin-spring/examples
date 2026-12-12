@@ -19,8 +19,8 @@ class S3StorageService(
 ) : StorageService {
     override suspend fun store(resourceKey: String, data: Flux<DataBuffer>) {
         try {
-            if (!template.bucket(bucketName).exists()) {
-                template.bucket(bucketName).create()
+            if (!template.bucketExists(bucketName)) {
+                template.createBucket(bucketName)
             }
             val mediaType = MediaTypeFactory.getMediaType(resourceKey)
                 .orElseGet { MediaType.APPLICATION_OCTET_STREAM }
@@ -35,7 +35,6 @@ class S3StorageService(
     override suspend fun retrieve(resourceKey: String): Flux<DataBuffer>? = try {
         template.bucket(bucketName).key(resourceKey).bytes()?.toFluxDataBuffer() ?: Flux.empty()
     } catch (e: Exception) {
-        // Keep the SDK message (for example "The specified key does not exist") intact.
         throw StorageServiceException(e.message ?: "Failed to download object $resourceKey")
     }
 
