@@ -18,7 +18,7 @@ class NotificationReceiver(converter: MessageConverter) {
 
     // Envelope mode delivers the SNS JSON document as the SQS body. The SQS kotlinx
     // converter has no serializer for Notification, so parse with the SNS converter.
-    @SqsListener(FanOutConfig.QUEUE_NAME)
+    @SqsListener(NotificationSubscription.QUEUE_NAME)
     suspend fun onNotification(body: String) {
         val notification = notifications.fromBody(body, Notification::class.java)
         log.debug("received notification ${notification.messageId}: ${notification.message}")
