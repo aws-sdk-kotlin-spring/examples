@@ -12,7 +12,7 @@ mockk = "1.14.13"
 springmockk = "5.0.1"
 awaitility = "4.4.0"
 okhttp = "5.5.1"
-awsSdkKotlin = "1.9.50"
+awsSdkKotlin = "1.9.58"
 awskotlinSpring = "0.1.0-SNAPSHOT"
 junit = "6.1.3"
 
