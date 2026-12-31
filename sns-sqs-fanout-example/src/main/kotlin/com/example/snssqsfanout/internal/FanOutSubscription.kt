@@ -1,4 +1,4 @@
-package com.example.sns.internal
+package com.example.snssqsfanout.internal
 
 import aws.sdk.kotlin.services.sqs.SqsClient
 import io.github.awskotlin.sns.SnsTemplate
@@ -12,10 +12,7 @@ import org.springframework.stereotype.Component
  * resolve queue URLs. Bean initialization runs before listener lifecycle start.
  */
 @Component
-class NotificationSubscription(
-    private val sns: SnsTemplate,
-    private val sqsClient: SqsClient
-) : InitializingBean {
+class FanOutSubscription(private val sns: SnsTemplate, private val sqsClient: SqsClient) : InitializingBean {
     override fun afterPropertiesSet() {
         runBlocking {
             initializeFanOut(sns, sqsClient, topic = TOPIC_NAME, queue = QUEUE_NAME)
@@ -23,7 +20,7 @@ class NotificationSubscription(
     }
 
     companion object {
-        const val TOPIC_NAME = "notifications"
-        const val QUEUE_NAME = "notifications"
+        const val TOPIC_NAME = "fanout-notifications"
+        const val QUEUE_NAME = "fanout-notifications"
     }
 }
