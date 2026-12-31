@@ -33,14 +33,4 @@ class AwsNotificationService(private val template: SnsTemplate) : NotificationSe
         }
         return response.messageId
     }
-
-    override suspend fun subscribeQueue(topicArn: String, queueArn: String, rawMessageDelivery: Boolean): String? {
-        log.debug("subscribing queue $queueArn to topic $topicArn (rawMessageDelivery=$rawMessageDelivery)")
-        return try {
-            template.topic(topicArn).subscribe("sqs", queueArn, rawMessageDelivery)
-        } catch (e: Exception) {
-            log.error("error occurred when subscribing queue: ${e.message}")
-            throw NotificationServiceException(e.message ?: "Failed to subscribe queue: $queueArn")
-        }
-    }
 }

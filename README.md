@@ -11,10 +11,11 @@ Each service lives in its own self-contained module with a dedicated application
 |--------|---------|---------|--------------|
 | `s3-example` | S3 | `awskotlin-s3-spring-boot-starter` | `S3Template` bucket/object operations behind a `StorageService` |
 | `sqs-example` | SQS | `awskotlin-sqs-spring-boot-starter` | `SqsTemplate` send/receive and an `@SqsListener` annotation-driven receiver |
-| `sns-example` | SNS | `awskotlin-sns-spring-boot-starter` (+ SQS) | Topic publish and SNS → SQS fan-out: queue subscription, envelope parsing with `NotificationMessageConverter` in an `@SqsListener` |
+| `sns-example` | SNS | `awskotlin-sns-spring-boot-starter` | Topic create and publish with `SnsTemplate` |
+| `sns-sqs-fanout-example` | SNS–SQS fan-out | `awskotlin-sns-spring-boot-starter` + SQS + `awskotlin-sns-sqs-fanout` | `initializeFanOut` bridge, envelope parsing with `NotificationMessageConverter` in an `@SqsListener` |
 | `secretsmanager-example` | Secrets Manager | `awskotlin-secrets-manager-spring-boot-starter` | Secret retrieval and creation behind a `SecretsManagementService` |
 
-Module directories carry the `-example` suffix; the Gradle project names drop it, so task paths are `:s3`, `:sqs`, `:sns` and `:secretsmanager`.
+Module directories carry the `-example` suffix; the Gradle project names drop it, so task paths are `:s3`, `:sqs`, `:sns`, `:sns-sqs-fanout` and `:secretsmanager`.
 
 ## Prerequisites
 
@@ -45,10 +46,11 @@ docker compose up -d localstack
 ./gradlew :s3:bootRun
 ./gradlew :sqs:bootRun
 ./gradlew :sns:bootRun
+./gradlew :sns-sqs-fanout:bootRun
 ./gradlew :secretsmanager:bootRun
 ```
 
-Each app is preconfigured for LocalStack in its own `src/main/resources/application.properties` (`awskotlin.region` and static test credentials; the S3 example also sets `example.s3.bucket-name`). The SQS example creates its `default` queue on startup; the SNS example wires a `notifications` topic → queue fan-out so its listener can consume published notifications.
+Each app is preconfigured for LocalStack in its own `src/main/resources/application.properties` (`awskotlin.region` and static test credentials; the S3 example also sets `example.s3.bucket-name`). The SQS example creates its `default` queue on startup; the SNS–SQS fan-out example wires a `fanout-notifications` topic → queue bridge so its listener can consume published notifications.
 
 ## Stack
 

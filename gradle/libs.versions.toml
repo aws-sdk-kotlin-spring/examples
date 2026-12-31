@@ -48,6 +48,7 @@ awsSdkKotlinSns = { module = "aws.sdk.kotlin:sns", version.ref = "awsSdkKotlin" 
 awskotlinS3Starter = { module = "io.github.awskotlin:awskotlin-s3-spring-boot-starter", version.ref = "awskotlinSpring" }
 awskotlinSqsStarter = { module = "io.github.awskotlin:awskotlin-sqs-spring-boot-starter", version.ref = "awskotlinSpring" }
 awskotlinSnsStarter = { module = "io.github.awskotlin:awskotlin-sns-spring-boot-starter", version.ref = "awskotlinSpring" }
+awskotlinSnsSqsFanout = { module = "io.github.awskotlin:awskotlin-sns-sqs-fanout", version.ref = "awskotlinSpring" }
 awskotlinSecretsManagerStarter = { module = "io.github.awskotlin:awskotlin-secrets-manager-spring-boot-starter", version.ref = "awskotlinSpring" }
 
 # Spring Boot auto-configuration support
